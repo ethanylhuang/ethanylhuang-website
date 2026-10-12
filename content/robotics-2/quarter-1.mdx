@@ -1,0 +1,105 @@
+---
+title: "Quarter 1: Offseason Drum Shooter"
+publishedAt: "2026-10-11"
+summary: "Prototyping and CADing the roller floor and intake for our second drum shooter robot, plus an automated scouting system"
+---
+
+Most of my first quarter went into the roller floor and intake of our second drum shooter robot. We started with prototypes, then moved into the real robot CAD. A big part of this was mentoring: instead of modeling everything myself, I walked Chris and Gabe through the process so they could do CAD on their own once the season starts. On the side, I kept working on our autoscouting app.
+
+## Roller Floor Prototype
+
+We based the prototype on Team 2910's roller floor, copying things like the roller spacing, gearing, compression, and floor angle. That way Chris and Gabe could focus on learning how to CAD instead of guessing at geometry. We sketched the plate together, dimensioned all the holes, and then they finished the assembly mates as a take-home exercise over the weekend. It would have been faster for me to just do it myself, but then they wouldn't have learned anything.
+
+<BlogImage
+  src="/robotics-2/roller-floor-prototype-cad.jpg"
+  width={600}
+  height={429}
+  alt="Roller floor prototype CAD"
+/>
+
+Once the plates were laser cut, we started assembling, and it was full of small problems. None of our shaft collars were usable because all the screws were stripped, so we just used blue tape to hold the shafts in, which worked surprisingly well for a prototype. We also had to experiment with spacer tolerances until we settled on 0.01 inches of clearance.
+
+The first version ran, but the belt was really loose. My first idea was to just make the pulley bigger, but then I realized I had misread the reference CAD. I thought it was a 40:12 speed increase when it was actually 1:1, because I had been looking at the wrong pulley. We printed a new pulley, and then had to tweak the spacing slightly so it would work with a belt length we actually had.
+
+<BlogImage
+  src="/robotics-2/roller-floor-prototype-build.jpg"
+  width={600}
+  height={449}
+  alt="Roller floor prototype assembly"
+/>
+
+The next week, bearings kept popping out of the rollers. This was confusing at first because the other rollers used the same press fit and were fine. It turned out that the spacers on the top shaft left a gap between the side walls and the hubs, so the rollers had room to slide sideways and push the bearings out. After printing more spacers to match the CAD, everything held together much better.
+
+To test it, we powered the floor with two drills and had a few other members hold up wood planks as hopper walls. Counting balls in slow-motion video, we got about 19 balls per second. That's pretty good considering the real robot will drive the floor with four Kraken motors instead of a drill.
+
+## Roller Floor CAD
+
+After the prototype, I moved on to the final robot CAD for the roller floor, again with Chris and Gabe. Since they had already built the prototype, they understood how the mechanism worked, so I could spend the time on design practices instead.
+
+The most important one was the master sketch. A master sketch is a 2D layout with all the key geometry, so changing one value updates everything else. Ours was built from just three numbers: the position of the first roller, the distance between rollers, and the angle of the floor.
+
+<BlogImage
+  src="/robotics-2/roller-floor-master-sketch.jpg"
+  width={650}
+  height={247}
+  alt="Roller floor master sketch"
+/>
+
+This came in handy right away. This year's robot uses an inverted bellypan, so there's less room under the floor, and our first motor placement ran into the drivebase frame. Instead of redrawing the plate, we just raised the first roller in the master sketch until the motor cleared. From there, I taught them how to dimension belts and pulleys, pocket the plates to save weight, and build one roller subassembly that gets reused eight times.
+
+Before sending it to machining, we did a design review where Chris and Gabe walked me through the model while I asked questions, so they were the ones finding the problems. We caught a hole pattern that wasn't symmetric, shafts that were all slightly different lengths for no reason, and a motor mount that only held the motor on two sides.
+
+<BlogImage
+  src="/robotics-2/roller-floor-review.jpg"
+  width={600}
+  height={340}
+  alt="Design review markup of the motor mount"
+/>
+
+Right after we released it, we pulled it back for one more change. With the original design, getting to anything on top of the bellypan meant unbolting the whole roller floor, which would turn a two-minute fix into a full teardown between matches. So we split the floor into two plates: a lower plate bolted to the drivebase and an upper plate that pivots up on a shaft. During a match, the two plates bolt together so it's solid. As a bonus, both plates ended up much shorter, which saved weight.
+
+<BlogImage
+  src="/robotics-2/roller-floor-pivot.jpg"
+  width={600}
+  height={333}
+  alt="Pivoting roller floor plates"
+/>
+
+## Intake Prototyping
+
+Next was the intake. When I tested the original prototype, the top roller had basically zero compression on the ball, so balls would slip and get stuck at the mouth of the intake. To make testing faster, I added extra holes to the side plates so we could move the rollers up and down without rebuilding anything.
+
+Our first round of tests didn't really work, though. Someone had to push the balls into the intake by hand, and how hard they pushed changed every run, so we were mostly measuring the person instead of the intake. To fix this, we built a ramp where the balls start in a grid and roll down into the intake on their own. With that setup, our best combination got to about 14 balls per second.
+
+<BlogImage
+  src="/robotics-2/intake-ramp-feed.jpg"
+  width={320}
+  height={570}
+  alt="Controlled ramp feed for intake testing"
+/>
+
+We then put those roller positions into the intake's master sketch. We also moved the roller floor plates from the outside of the drivebase to the inside, which made room for the hopper and avoided tall, heavy aluminum plates. Because everything was tied to the master sketch, moving the plates inward automatically resized the rollers and spacers, and the whole change only took one afternoon.
+
+<BlogImage
+  src="/robotics-2/roller-floor-inboard.jpg"
+  width={550}
+  height={543}
+  alt="Roller floor and intake in the robot CAD"
+/>
+
+## Autoscouting
+
+On the software side, I've been working on an app that counts how many balls each robot shoots from match video. Jerry finished a model that detects robots, so I added ball detection on top of it by automatically placing a detection zone above each robot. My first ball detection method worked on our original footage, but it fell apart on video from the NorCal competition because every video has a different camera angle. I switched to trained detection models, which got to about 99% accuracy.
+
+Counting turned out to be harder than detecting, since seeing a ball in a frame isn't the same as knowing how many different balls were shot. Instead of guessing at fixes, I built a tool that automatically cuts a short clip for every volley and lists them in a web app, where I count the balls by hand. With those labels, an AI agent can keep adjusting the counting logic until it matches my counts.
+
+<BlogImage
+  src="/robotics-2/autoscout-labeling.jpg"
+  width={700}
+  height={317}
+  alt="Autoscouting labeling interface"
+/>
+
+---
+
+The biggest thing I learned this quarter is how much setting up the CAD properly pays off later. Moving rollers, swapping plates, and redesigning for the pivot would have taken way longer if everything wasn't tied to the master sketch. Next up is finishing the hopper and releasing parts for manufacturing. Thanks for reading!
